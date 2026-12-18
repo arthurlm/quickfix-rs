@@ -1115,5 +1115,39 @@ int8_t FixSession_logon(FixSession_t *session) {
   });
 }
 
+int8_t FixSession_getExpectedSenderNum(FixSession_t *session, uint64_t *out) {
+  RETURN_VAL_IF_NULL(session, ERRNO_INVAL);
+  RETURN_VAL_IF_NULL(out, ERRNO_INVAL);
+  CATCH_OR_RETURN_ERRNO({
+    *out = session->getExpectedSenderNum();
+    return 0;
+  });
+}
+
+int8_t FixSession_getExpectedTargetNum(FixSession_t *session, uint64_t *out) {
+  RETURN_VAL_IF_NULL(session, ERRNO_INVAL);
+  RETURN_VAL_IF_NULL(out, ERRNO_INVAL);
+  CATCH_OR_RETURN_ERRNO({
+    *out = session->getExpectedTargetNum();
+    return 0;
+  });
+}
+
+int8_t FixSession_setNextSenderMsgSeqNum(FixSession_t *session, uint64_t num) {
+  RETURN_VAL_IF_NULL(session, ERRNO_INVAL);
+  CATCH_OR_RETURN_ERRNO({
+    session->setNextSenderMsgSeqNum(num);
+    return 0;
+  });
+}
+
+int8_t FixSession_setNextTargetMsgSeqNum(FixSession_t *session, uint64_t num) {
+  RETURN_VAL_IF_NULL(session, ERRNO_INVAL);
+  CATCH_OR_RETURN_ERRNO({
+    session->setNextTargetMsgSeqNum(num);
+    return 0;
+  });
+}
+
 } // namespace FIX
 } // extern C
