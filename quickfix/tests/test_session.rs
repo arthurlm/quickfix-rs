@@ -73,11 +73,21 @@ fn test_session_login_logout() -> Result<(), QuickFixError> {
     // Play with session state
     assert!(session.is_logged_on().unwrap());
 
+    // Sender has sent Logon (1) and News (2), and received Logon (1).
+    assert_eq!(session.expected_sender_num().unwrap(), 3);
+    assert_eq!(session.expected_target_num().unwrap(), 2);
+
     // Logout
     session.logout().unwrap();
     while session.is_logged_on().unwrap() {
         thread::sleep(Duration::from_millis(50));
     }
+
+    // Sequence numbers can be moved while logged out.
+    session.set_next_sender_msg_seq_num(10).unwrap();
+    session.set_next_target_msg_seq_num(20).unwrap();
+    assert_eq!(session.expected_sender_num().unwrap(), 10);
+    assert_eq!(session.expected_target_num().unwrap(), 20);
 
     // Stop everything
     socket_receiver.stop()?;

@@ -1,8 +1,10 @@
 use std::{fmt, marker::PhantomData};
 
 use quickfix_ffi::{
-    FixSession_isLoggedOn, FixSession_logon, FixSession_logout, FixSession_lookup,
-    FixSession_reset, FixSession_send, FixSession_sendToTarget, FixSession_t,
+    FixSession_getExpectedSenderNum, FixSession_getExpectedTargetNum, FixSession_isLoggedOn,
+    FixSession_logon, FixSession_logout, FixSession_lookup, FixSession_reset, FixSession_send,
+    FixSession_sendToTarget, FixSession_setNextSenderMsgSeqNum, FixSession_setNextTargetMsgSeqNum,
+    FixSession_t,
 };
 
 use crate::{
@@ -68,6 +70,30 @@ impl Session<'_> {
     /// Enable session so that logon is sent.
     pub fn logon(&mut self) -> Result<(), QuickFixError> {
         ffi_code_to_result(unsafe { FixSession_logon(self.inner) })
+    }
+
+    /// The `MsgSeqNum` the next outbound message will carry.
+    pub fn expected_sender_num(&mut self) -> Result<u64, QuickFixError> {
+        let mut out = 0;
+        ffi_code_to_result(unsafe { FixSession_getExpectedSenderNum(self.inner, &mut out) })?;
+        Ok(out)
+    }
+
+    /// The `MsgSeqNum` the session expects on the next inbound message.
+    pub fn expected_target_num(&mut self) -> Result<u64, QuickFixError> {
+        let mut out = 0;
+        ffi_code_to_result(unsafe { FixSession_getExpectedTargetNum(self.inner, &mut out) })?;
+        Ok(out)
+    }
+
+    /// Set the `MsgSeqNum` of the next outbound message.
+    pub fn set_next_sender_msg_seq_num(&mut self, num: u64) -> Result<(), QuickFixError> {
+        ffi_code_to_result(unsafe { FixSession_setNextSenderMsgSeqNum(self.inner, num) })
+    }
+
+    /// Set the `MsgSeqNum` the session expects on the next inbound message.
+    pub fn set_next_target_msg_seq_num(&mut self, num: u64) -> Result<(), QuickFixError> {
+        ffi_code_to_result(unsafe { FixSession_setNextTargetMsgSeqNum(self.inner, num) })
     }
 }
 
